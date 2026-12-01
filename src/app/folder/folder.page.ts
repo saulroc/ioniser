@@ -10,9 +10,10 @@ import "../../../node_modules/phaser-ce/build/custom/pixi";
 import "../../../node_modules/phaser-ce/build/custom/p2";
 import * as Phaser from 'phaser-ce';
 import { FirebaseService } from '../services/firebase.service';
-import { AngularFirestore } from '@angular/fire/firestore';
+import { Firestore } from '@angular/fire/firestore';
 
 @Component({
+  standalone: false,
   selector: 'app-folder',
   templateUrl: './folder.page.html',
   styleUrls: ['./folder.page.scss'],
@@ -25,7 +26,7 @@ export class FolderPage implements OnInit {
 
   constructor(
     private activatedRoute: ActivatedRoute,
-    public af: AngularFirestore
+    public af: Firestore
     ) { 
             
       this.firebaseService = new FirebaseService(af);      

@@ -1,14 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 
-import { Platform } from '@ionic/angular';
-import { SplashScreen } from '@ionic-native/splash-screen/ngx';
-import { StatusBar } from '@ionic-native/status-bar/ngx';
-import { AngularFireAuth, AngularFireAuthModule } from '@angular/fire/auth';
-import * as firebase from 'firebase/app';
-import 'firebase/firestore';
-import 'firebase/auth';
+import { Auth, authState } from '@angular/fire/auth';
+import { StatusBar, Style } from '@capacitor/status-bar';
+import { SplashScreen } from '@capacitor/splash-screen';
 
 @Component({
+  standalone: false,
   selector: 'app-root',
   templateUrl: 'app.component.html',
   styleUrls: ['app.component.scss']
@@ -42,18 +39,15 @@ export class AppComponent implements OnInit {
   public urlFoto: string = "";
 
   constructor(
-    private platform: Platform,
-    private splashScreen: SplashScreen,
-    private statusBar: StatusBar,
-    public afa: AngularFireAuth
+    public afa: Auth
   ) {
     this.initializeApp();
   }
 
   initializeApp() {
-    this.platform.ready().then(() => {
-      this.statusBar.styleDefault();
-      this.splashScreen.hide();
+    Promise.resolve().then(() => {
+      StatusBar.setStyle({ style: Style.Default }).catch(() => undefined);
+      SplashScreen.hide().catch(() => undefined);
     });
   }
 
@@ -63,7 +57,7 @@ export class AppComponent implements OnInit {
     if (path !== undefined) {
       this.selectedIndex = this.appPages.findIndex(page => path.toLowerCase().startsWith(page.title.toLowerCase()));
     }
-    this.afa.authState.subscribe(user => {
+    authState(this.afa).subscribe(user => {
         if (!user) {
           this.userName = "Player 1";
           this.urlFoto = "";

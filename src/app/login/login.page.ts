@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { AngularFireAuth, AngularFireAuthModule } from '@angular/fire/auth';
+import { Auth, authState, signInWithPopup, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword, FacebookAuthProvider, EmailAuthProvider } from '@angular/fire/auth';
+import { sendEmailVerification } from 'firebase/auth';
 import {ToastService} from '../services/toast.service';
-import * as firebase from 'firebase/app';
 
 @Component({
+  standalone: false,
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
@@ -17,13 +18,13 @@ export class LoginPage implements OnInit {
   isAuthenticated: boolean;
 
   constructor(private router: Router,
-    private afa: AngularFireAuth,
+    private afa: Auth,
     private toast: ToastService) { 
 
     }
 
   ngOnInit() {
-    this.afa.authState.subscribe(user => {
+    authState(this.afa).subscribe(user => {
       if (!user) {
         this.userName = "Player 1";
         this.urlFoto = "";
@@ -37,12 +38,11 @@ export class LoginPage implements OnInit {
   }
 
   loginFacebook() {
-    var provider = new firebase.auth.FacebookAuthProvider();
+    const provider = new FacebookAuthProvider();
     provider.setCustomParameters({
       'display': 'popup'
     });
-    //this.afa.auth.signInWithPopup(firebase.auth.FacebookAuthProvider)
-    this.afa.auth.signInWithPopup(provider).then(result => {
+    signInWithPopup(this.afa, provider).then(result => {
       
       //var token = result.user.getIdToken;
       var user = result.user;
@@ -55,10 +55,8 @@ export class LoginPage implements OnInit {
   }
 
   login() {
-    var provider = new firebase.auth.EmailAuthProvider();
+    signInWithEmailAndPassword(this.afa, this.userName, this.password).then(result => {
     
-    this.afa.auth.signInWithEmailAndPassword(this.userName,this.password).then(result => {
-      
       //var token = result.user.getIdToken;
       var user = result.user;
       this.router.navigate(["high-score"]);
@@ -70,7 +68,7 @@ export class LoginPage implements OnInit {
   }
 
   logout() {
-    firebase.auth().signOut().then(function() {
+    signOut(this.afa).then(function() {
       // Sign-out successful.
     }).catch(function(error) {
       // An error happened.
@@ -78,9 +76,9 @@ export class LoginPage implements OnInit {
   }
 
   register() {
-    firebase.auth().createUserWithEmailAndPassword('saulrocx@gmail.com','123456')
+    createUserWithEmailAndPassword(this.afa, 'saulrocx@gmail.com','123456')
     .then(userCredential => {
-      userCredential.user.sendEmailVerification();
+      sendEmailVerification(userCredential.user);
       console.log("Register-then", userCredential);
     })
     .catch(error => console.log("REGISTER-ERROR", error));

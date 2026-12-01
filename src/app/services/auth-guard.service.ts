@@ -1,8 +1,6 @@
 import { Injectable } from "@angular/core";
 import { Router, CanActivate, ActivatedRouteSnapshot } from "@angular/router";
-import * as firebase from 'firebase';
-
-import 'firebase/auth';
+import { Auth } from '@angular/fire/auth';
 import { ToastService } from './toast.service';
 
 @Injectable({
@@ -10,7 +8,8 @@ import { ToastService } from './toast.service';
 })
 export class AuthGuardService implements CanActivate {
   constructor(private router: Router,
-    private toast: ToastService) {}
+    private toast: ToastService,
+    private auth: Auth) {}
 
   canActivate(route: ActivatedRouteSnapshot): boolean {
     console.log(route);
@@ -18,7 +17,7 @@ export class AuthGuardService implements CanActivate {
     let authInfo = {
       authenticated: false
     };
-    if (firebase.auth().currentUser)
+    if (this.auth.currentUser)
       authInfo.authenticated = true;
 
     if (!authInfo.authenticated) {

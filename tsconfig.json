@@ -16,6 +16,7 @@
       "./node_modules/phaser-ce/typescript/"
     ],
     "types":["phaser-ce"],
+    "skipLibCheck": true,
     "lib": [
       "es2018",
       "dom"

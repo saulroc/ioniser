@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 
-import { ToastController } from '@ionic/angular';
-
 @Injectable({
 
     providedIn: 'root'
@@ -9,21 +7,13 @@ import { ToastController } from '@ionic/angular';
 })
 
 export class ToastService {
-
-    constructor(private toastController: ToastController) {}
-
     async present(message) {
-
-        const toast = await this.toastController.create({
-
-            message,
-
-            duration: 2000
-
-        });
-
-        toast.present();
-
+        const toast = document.createElement('ion-toast');
+        toast.message = message;
+        toast.duration = 2000;
+        document.body.appendChild(toast);
+        await toast.present();
+        toast.addEventListener('didDismiss', () => toast.remove());
     }
 
 }

@@ -1,4 +1,4 @@
-import { AngularFirestore, AngularFirestoreCollection } from '@angular/fire/firestore';
+import { Firestore, collection, collectionData, query, orderBy, limit, addDoc } from '@angular/fire/firestore';
 
 interface Score {
     username: string,  
@@ -7,19 +7,18 @@ interface Score {
   }
   
 export class FirebaseService {
-    public db: AngularFirestore;
-    highScoresCollectionRef: AngularFirestoreCollection<Score>;
+    public db: Firestore;
     highScores: any;
     
-    constructor(af: AngularFirestore) {
-        this.db = af;
-        this.highScoresCollectionRef = af.collection<Score>('scores', ref => ref.orderBy('score', 'desc').limit(10));
-        this.highScores = this.highScoresCollectionRef.valueChanges();
+    constructor(firestore: Firestore) {
+        this.db = firestore;
+        this.highScores = this.getScores();
     }
 
     createScore(value) {
         if (value.score >= 5) {
-            return this.db.collection<Score>('scores').add({
+            const scores = collection(this.db, 'scores');
+            return addDoc(scores, {
                 username: value.username,
                 score: value.score,
                 datetime: new Date()
@@ -30,7 +29,9 @@ export class FirebaseService {
 
     getScores() {
         
-        return this.db.collection<Score>('scores', ref => ref.orderBy('score', 'desc').limit(10)).valueChanges();                
+        const scores = collection(this.db, 'scores');
+        const topScores = query(scores, orderBy('score', 'desc'), limit(10));
+        return collectionData(topScores, { idField: 'id' });
     }
 
 }
