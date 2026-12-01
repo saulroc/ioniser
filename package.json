@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^21.2.26",
-    "@angular/cli": "^21.2.26",
+    "@angular/cli": "^21.2.31",
     "@angular/compiler": "21.2.26",
     "@angular/compiler-cli": "21.2.26",
     "@angular/language-service": "21.2.26",
